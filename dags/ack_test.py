@@ -1,5 +1,6 @@
 
-from datetime import datetime
+from datetime import datetime, timedelta
+import logging
 import time
 
 from airflow.sdk import dag, task
@@ -10,6 +11,9 @@ from airflow.sdk import dag, task
     start_date=datetime(2026, 1, 1),
     schedule=None,
     catchup=False,
+    default_args={
+        "retries": 0,
+    },
     tags=["celery", "lab-test"],
 )
 def celery_worker_baseline_test():
@@ -22,9 +26,17 @@ def celery_worker_baseline_test():
 
     @task
     def task_2():
-        print("TASK 2 STARTED")
-        time.sleep(180)
-        print("TASK 2 COMPLETED")
+        logger = logging.getLogger("airflow.task")
+        duration = 480  # 8 dakika
+
+        logger.info("ACK timeout test started.")
+        logger.info("Task will run for %s seconds.", duration)
+
+        for elapsed in range(0, duration, 30):
+            logger.info("Task running: %s / %s seconds", elapsed, duration)
+            time.sleep(30)
+
+        logger.info("ACK timeout test completed.")
 
     @task
     def task_3():
