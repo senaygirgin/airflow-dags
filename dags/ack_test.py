@@ -23,7 +23,7 @@ def celery_worker_baseline_test():
     @task
     def task_2():
         print("TASK 2 STARTED")
-        time.sleep(30)
+        time.sleep(180)
         print("TASK 2 COMPLETED")
 
     @task
